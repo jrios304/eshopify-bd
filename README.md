@@ -352,35 +352,9 @@ CREATE USER postgres WITH SUPERUSER PASSWORD 'tu_contraseña';
 
 ## 👥 Autor
 
-**[Tu Nombre]**  
+**Jefferson Rios Cano**  
 Curso: Diseño de Bases de Datos  
-Universidad: [Tu Universidad]  
+Universidad: Universidad tecnológica de Bolivar  
 Fecha: Enero 2026
 
 ---
-
-## 📄 Licencia
-
-Este proyecto es de código abierto y está disponible bajo la Licencia MIT.
-
----
-
-## 🙏 Agradecimientos
-
-- PostgreSQL Documentation
-- pgAdmin Development Team
-- Comunidad de Stack Overflow
-
----
-
-## 📞 Soporte
-
-Si encuentras algún problema o tienes preguntas:
-
-1. Revisa la [Guía de Instalación](GUIA_INSTALACION.md)
-2. Consulta la sección de [Solución de Problemas](#-solución-de-problemas)
-3. Contacta al autor
-
----
-
-**¡Disfruta usando e-Shopify Database! 🚀**
