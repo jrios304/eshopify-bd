@@ -1,0 +1,96 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+
+title Diagrama ERD Inicial - e-Shopify (SIN NORMALIZAR)
+
+class USUARIO {
+  +id_usuario: INT [PK]
+  --
+  nombre: VARCHAR(100)
+  direccion_completa: VARCHAR(500)
+  email: VARCHAR(150)
+  telefono: VARCHAR(20)
+  password_hash: VARCHAR(255)
+  fecha_registro: TIMESTAMP
+  tipo_autenticacion: VARCHAR(50)
+}
+
+class PRODUCTO {
+  +id_producto: INT [PK]
+  --
+  #id_vendedor: INT [FK]
+  #id_categoria: INT [FK]
+  nombre: VARCHAR(255)
+  descripcion: TEXT
+  precio: DECIMAL(10,2)
+  inventario_disponible: INT
+  detalles_envio: TEXT
+  **url_imagenes: TEXT [MULTIVALUADO]
+  fecha_creacion: TIMESTAMP
+}
+
+class PEDIDO {
+  +id_pedido: INT [PK]
+  --
+  #id_usuario: INT [FK]
+  **productos_info: TEXT [MULTIVALUADO]
+  **cantidades: TEXT [MULTIVALUADO]
+  **precios_unitarios: TEXT [MULTIVALUADO]
+  direccion_envio: VARCHAR(500)
+  metodo_pago: VARCHAR(50)
+  info_pago: TEXT
+  estado_pedido: VARCHAR(50)
+  fecha_pedido: TIMESTAMP
+  total: DECIMAL(10,2)
+}
+
+class VENDEDOR {
+  +id_vendedor: INT [PK]
+  --
+  nombre_tienda: VARCHAR(150)
+  email_contacto: VARCHAR(150)
+  telefono_contacto: VARCHAR(20)
+  info_verificacion: TEXT
+  fecha_registro: TIMESTAMP
+}
+
+class CALIFICACION {
+  +id_calificacion: INT [PK]
+  --
+  #id_producto: INT [FK]
+  #id_usuario: INT [FK]
+  calificacion_numerica: INT
+  comentario: TEXT
+  fecha_calificacion: TIMESTAMP
+}
+
+class CATEGORIA {
+  +id_categoria: INT [PK]
+  --
+  nombre_categoria: VARCHAR(100)
+  descripcion: TEXT
+}
+
+USUARIO "1" -- "*" PEDIDO : realiza
+USUARIO "1" -- "*" CALIFICACION : escribe
+PRODUCTO "1" -- "*" CALIFICACION : recibe
+VENDEDOR "1" -- "*" PRODUCTO : ofrece
+CATEGORIA "1" -- "*" PRODUCTO : clasifica
+
+note right of PEDIDO
+  PROBLEMAS:
+  - Viola 1FN (atributos multivaluados)
+  - No se pueden consultar items individualmente
+  - Difícil actualizar cantidades
+  - Alto riesgo de inconsistencia
+end note
+
+note right of PRODUCTO
+  PROBLEMAS:
+  - Viola 1FN (url_imagenes multivaluado)
+  - Dependencia transitiva:
+    id_producto -> id_vendedor -> datos vendedor
+end note
+
+@enduml

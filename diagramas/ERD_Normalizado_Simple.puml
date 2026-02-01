@@ -1,0 +1,203 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam packageBackgroundColor #F5F5F5
+
+title Diagrama ERD Normalizado - e-Shopify (Cumple hasta 4FN)
+
+package "Módulo Usuario" #E8F5E9 {
+  class USUARIO {
+    +id_usuario: INT [PK]
+    --
+    nombre: VARCHAR(100)
+    email: VARCHAR(150) [UNIQUE]
+    telefono: VARCHAR(20)
+    password_hash: VARCHAR(255)
+    fecha_registro: TIMESTAMP
+    tipo_autenticacion: ENUM
+    activo: BOOLEAN
+  }
+
+  class ROL {
+    +id_rol: INT [PK]
+    --
+    nombre_rol: VARCHAR(50) [UNIQUE]
+    descripcion: VARCHAR(255)
+  }
+
+  class USUARIO_ROL {
+    +id_usuario: INT [PK,FK]
+    +id_rol: INT [PK,FK]
+    --
+    fecha_asignacion: TIMESTAMP
+  }
+
+  class DIRECCION {
+    +id_direccion: INT [PK]
+    --
+    #id_usuario: INT [FK]
+    alias: VARCHAR(50)
+    direccion_linea1: VARCHAR(255)
+    ciudad: VARCHAR(100)
+    pais: VARCHAR(100)
+    es_principal: BOOLEAN
+  }
+
+  class VENDEDOR {
+    +id_vendedor: INT [PK]
+    --
+    #id_usuario: INT [FK,UNIQUE]
+    nombre_tienda: VARCHAR(150)
+    email_contacto: VARCHAR(150)
+    verificado: BOOLEAN
+    calificacion_promedio: DECIMAL(3,2)
+  }
+}
+
+package "Módulo Producto" #FFF3E0 {
+  class CATEGORIA {
+    +id_categoria: INT [PK]
+    --
+    nombre_categoria: VARCHAR(100) [UNIQUE]
+    descripcion: TEXT
+    #id_categoria_padre: INT [FK]
+  }
+
+  class PRODUCTO {
+    +id_producto: INT [PK]
+    --
+    #id_vendedor: INT [FK]
+    nombre: VARCHAR(255)
+    descripcion: TEXT
+    precio: DECIMAL(10,2)
+    inventario_disponible: INT
+    sku: VARCHAR(100) [UNIQUE]
+    activo: BOOLEAN
+  }
+
+  class PRODUCTO_CATEGORIA {
+    +id_producto: INT [PK,FK]
+    +id_categoria: INT [PK,FK]
+    --
+    es_principal: BOOLEAN
+  }
+
+  class IMAGEN_PRODUCTO {
+    +id_imagen: INT [PK]
+    --
+    #id_producto: INT [FK]
+    url_imagen: VARCHAR(500)
+    es_principal: BOOLEAN
+    orden: INT
+  }
+
+  class CALIFICACION {
+    +id_calificacion: INT [PK]
+    --
+    #id_producto: INT [FK]
+    #id_usuario: INT [FK]
+    #id_pedido: INT [FK]
+    calificacion_numerica: INT(1-5)
+    comentario: TEXT
+    verificada: BOOLEAN
+  }
+}
+
+package "Módulo Pedido" #E3F2FD {
+  class PEDIDO {
+    +id_pedido: INT [PK]
+    --
+    #id_usuario: INT [FK]
+    #id_direccion_envio: INT [FK]
+    numero_pedido: VARCHAR(50) [UNIQUE]
+    estado_pedido: ENUM
+    fecha_pedido: TIMESTAMP
+    subtotal: DECIMAL(10,2)
+    total: DECIMAL(10,2)
+  }
+
+  class DETALLE_PEDIDO {
+    +id_detalle: INT [PK]
+    --
+    #id_pedido: INT [FK]
+    #id_producto: INT [FK]
+    nombre_producto: VARCHAR(255)
+    cantidad: INT
+    precio_unitario: DECIMAL(10,2)
+    subtotal: DECIMAL(10,2)
+  }
+
+  class PAGO {
+    +id_pago: INT [PK]
+    --
+    #id_pedido: INT [FK,UNIQUE]
+    metodo_pago: ENUM
+    monto: DECIMAL(10,2)
+    estado_pago: ENUM
+    referencia_transaccion: VARCHAR(255)
+  }
+}
+
+package "Módulo Carrito" #F3E5F5 {
+  class CARRITO {
+    +id_carrito: INT [PK]
+    --
+    #id_usuario: INT [FK,UNIQUE]
+    fecha_creacion: TIMESTAMP
+  }
+
+  class DETALLE_CARRITO {
+    +id_detalle_carrito: INT [PK]
+    --
+    #id_carrito: INT [FK]
+    #id_producto: INT [FK]
+    cantidad: INT
+  }
+}
+
+' Relaciones Módulo Usuario
+USUARIO "1" -- "*" USUARIO_ROL
+ROL "1" -- "*" USUARIO_ROL
+USUARIO "1" -- "*" DIRECCION
+USUARIO "1" -- "0..1" VENDEDOR
+
+' Relaciones Módulo Producto
+VENDEDOR "1" -- "*" PRODUCTO
+CATEGORIA "1" -- "*" PRODUCTO_CATEGORIA
+PRODUCTO "1" -- "*" PRODUCTO_CATEGORIA
+PRODUCTO "1" -- "*" IMAGEN_PRODUCTO
+PRODUCTO "1" -- "*" CALIFICACION
+USUARIO "1" -- "*" CALIFICACION
+
+' Relaciones Módulo Pedido
+USUARIO "1" -- "*" PEDIDO
+DIRECCION "1" -- "*" PEDIDO
+PEDIDO "1" -- "*" DETALLE_PEDIDO
+PRODUCTO "1" -- "*" DETALLE_PEDIDO
+PEDIDO "1" -- "0..1" PAGO
+PEDIDO "1" -- "*" CALIFICACION
+
+' Relaciones Módulo Carrito
+USUARIO "1" -- "0..1" CARRITO
+CARRITO "1" -- "*" DETALLE_CARRITO
+PRODUCTO "1" -- "*" DETALLE_CARRITO
+
+' Jerarquía de categorías
+CATEGORIA "0..1" -- "*" CATEGORIA : subcategoría
+
+note as N1
+**MEJORAS LOGRADAS:**
+✓ Cumple 1FN: Atributos atómicos
+✓ Cumple 2FN: Sin dependencias parciales
+✓ Cumple 3FN: Sin dependencias transitivas
+✓ Cumple BCNF: Superclaves correctas
+✓ Cumple 4FN: Dependencias multivaluadas resueltas
+
+**BENEFICIOS:**
+• Sin redundancia de datos
+• Integridad referencial garantizada
+• Escalable y mantenible
+• Consultas optimizadas
+end note
+
+@enduml
